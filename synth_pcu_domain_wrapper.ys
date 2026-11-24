@@ -1,0 +1,12 @@
+# yosys 综合脚本 — pcu_domain_wrapper
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+read_verilog qis_pcu_v3.v
+read_verilog pcu_domain_wrapper.v
+hierarchy -check -top pcu_domain_wrapper
+proc
+flatten
+opt
+stat

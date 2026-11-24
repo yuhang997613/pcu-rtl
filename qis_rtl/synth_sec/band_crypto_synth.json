@@ -1,0 +1,23 @@
+{
+  "tool": "Yosys 0.33",
+  "design": "band_crypto",
+  "total_cells": 5742,
+  "cells": {
+    "ANDNOT": 1711,
+    "AND": 60,
+    "DFFE_PN0N": 95,
+    "DFFE_PN0P": 73,
+    "DFFE_PP": 95,
+    "DFF_PN0": 2,
+    "MUX": 132,
+    "NAND": 22,
+    "NOR": 390,
+    "NOT": 256,
+    "ORNOT": 140,
+    "OR": 616,
+    "XNOR": 478,
+    "XOR": 1672
+  },
+  "n7_area_mm2": 0.00336,
+  "note": "N7 gate-equivalent (logic 0.5, mux 1.2, DFF 2.0 um2)"
+}

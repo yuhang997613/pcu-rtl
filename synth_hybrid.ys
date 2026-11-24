@@ -1,0 +1,16 @@
+# synth_hybrid.ys - yosys synthesis of hybrid-radix ALU (P0-24 evidence)
+read_verilog -sv qis_rtl/hybrid_radix_pkg.vh
+read_verilog qis_rtl/sd_pack.v
+read_verilog qis_rtl/sd_unpack.v
+read_verilog qis_rtl/sd_adder_ppc.v
+read_verilog qis_rtl/sd_fixed_acc.v
+read_verilog qis_rtl/qis_hybrid_top.v
+read_verilog qis_rtl/qis_pcu_hybrid_alu.v
+
+hierarchy -check -top qis_pcu_hybrid_alu
+proc; opt; flatten
+opt; fsm; opt; memory; opt; clean
+synth -top qis_pcu_hybrid_alu
+
+stat -tech cmos
+write_json qis_rtl/hybrid_alu_synth.json

@@ -1,0 +1,58 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_pcu_domain_compare.ys — O-06 折叠前 vs 后 cell 对比
+#  ───────────────────────────────────────────────────────────────
+#  工具: yosys 0.33+
+#  运行: yosys -q synth_pcu_domain_compare.ys
+#  输出: synth_compare_report.txt
+#
+#  步骤:
+#    1. 综合旧 pcu_domain_wrapper (7×PCU)
+#    2. 综合新 pcu_domain_v2 (1×PCU+表)
+#    3. 对比 cell 数 / 关键路径
+# ═══════════════════════════════════════════════════════════════
+
+# ── 共享 RTL ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+read_verilog qis_pcu_v3.v
+
+# ════════════════════════════════════════════════════════════
+# PART 1: 旧 pcu_domain_wrapper (7× PCU)
+# ════════════════════════════════════════════════════════════
+read_verilog pcu_domain_wrapper.v
+hierarchy -check -top pcu_domain_wrapper
+proc; opt; flatten; opt
+fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt; clean
+synth -top pcu_domain_wrapper
+tee -o synth_compare_v1.txt stat -tech cmos
+
+# ════════════════════════════════════════════════════════════
+# PART 2: 新 pcu_domain_v2 (1× PCU + 7 ROM 表)
+# ════════════════════════════════════════════════════════════
+read_verilog pcu_domain_v2.v
+hierarchy -check -top pcu_domain_v2
+proc; opt; flatten; opt
+fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt; clean
+synth -top pcu_domain_v2
+tee -o synth_compare_v2.txt stat -tech cmos
+
+# ════════════════════════════════════════════════════════════
+# 输出对比报告
+# ════════════════════════════════════════════════════════════
+# 实际 cell 数需从 synth_compare_v1.txt / synth_compare_v2.txt
+# 提取 "Number of cells: <N>" 行; 单元总数: $_AND_, $_OR_, $_NOT_,
+# $_DFF_*, $_MUX_*, $_FF_ 等累加.
+#
+# 期望结果 (按 O-06 设计):
+#   v1 (7×PCU):  ~45,000 cell
+#   v2 (1×PCU):  ~6,700 cell
+#   节省:         ~85% ↓
+# ════════════════════════════════════════════════════════════

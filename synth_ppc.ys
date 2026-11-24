@@ -1,0 +1,7 @@
+read_verilog -sv qis_rtl/hybrid_radix_pkg.vh
+read_verilog qis_rtl/sd_adder_ppc.v
+hierarchy -check -top sd_adder_ppc
+proc; opt; flatten; opt; memory; opt; clean
+synth -top sd_adder_ppc
+stat -tech cmos
+write_json qis_rtl/sd_adder_ppc_synth.json

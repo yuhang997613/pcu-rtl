@@ -1,0 +1,5 @@
+read_verilog cru_pcu_array.v
+read_verilog qtm_core.v
+read_verilog qtm_gates.v
+synth_xilinx -top cru_pcu_array -pparam N=4
+stat

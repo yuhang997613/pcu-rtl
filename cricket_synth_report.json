@@ -1,0 +1,36 @@
+{
+  "source": {
+    "lines": 263,
+    "modules": 1,
+    "regs": 12,
+    "wires": 0,
+    "always": 4,
+    "max_width": 39
+  },
+  "resources": {
+    "luts": 4718,
+    "ffs": 28,
+    "bram": 22,
+    "dsp": 38
+  },
+  "timing": {
+    "fmax_mhz": 50.0,
+    "crit_path_luts": 10,
+    "path_delay_ns": 20.0
+  },
+  "speedup": {
+    "total_x": 32.643678160919535,
+    "seq_speedup": 0.22972972972972974,
+    "hw_throughput": 5405.405405405406
+  },
+  "power": {
+    "dynamic_w": 1.5,
+    "static_w": 0.3,
+    "total_w": 1.8
+  },
+  "asic": {
+    "gates": 364404,
+    "area_mm2": 0.00182202,
+    "fmax_ghz": 2.5
+  }
+}

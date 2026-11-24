@@ -1,0 +1,31 @@
+
+24. Printing statistics.
+
+=== qis_pcu_v3 ===
+
+   Number of wires:               5472
+   Number of wire bits:           9223
+   Number of public wires:         191
+   Number of public wire bits:    3081
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               6492
+     $_ANDNOT_                    1559
+     $_AND_                       1039
+     $_DFF_P_                        5
+     $_MUX_                        600
+     $_NAND_                       308
+     $_NOR_                        160
+     $_NOT_                        156
+     $_ORNOT_                       87
+     $_OR_                         886
+     $_SDFFE_PN0P_                 666
+     $_SDFF_PN0_                    27
+     $_SDFF_PN1_                     4
+     $_SDFF_PP0_                     5
+     $_XNOR_                       118
+     $_XOR_                        872
+
+   Estimated number of transistors:      42770+
+

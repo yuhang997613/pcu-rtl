@@ -1,0 +1,38 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_fsm_pipelined.ys — O-02: qis_fsm_5d_pipelined 综合脚本
+#  ───────────────────────────────────────────────────────────────
+#  目标: 5 域 FSM_5D 12 步 (4+8) 流水线版
+#  对比: 单级 12 步 FSM_5D (qis_pcu_v3.v 内联)
+#  输出: cell 数 / 关键路径延迟 / 估算面积 / 流水线寄存器
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL (按依赖顺序) ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qis_fsm_5d_pipelined.v
+
+# ── 2. 层级检查 + 顶层设置 ──
+hierarchy -check -top qis_fsm_5d_pipelined
+
+# ── 3. 通用处理 ──
+proc; opt
+flatten
+opt
+fsm; opt
+memory; opt
+techmap; opt
+
+# ── 4. 异步复位转同步复位 (适配 dfflegalize) ──
+async2sync
+dfflegalize -mince  $_DFF_* $_DFFE_*
+opt
+clean
+
+# ── 5. 通用综合 (不绑定工艺) ──
+synth -top qis_fsm_5d_pipelined
+
+# ── 6. 统计 (cell 数) ──
+tee -o synth_fsm_pipelined_stat.txt stat -tech cmos
+
+# ── 7. 写出综合结果 ──
+write_json synth_fsm_pipelined.json
+write_verilog -noattr synth_fsm_pipelined_synth.v

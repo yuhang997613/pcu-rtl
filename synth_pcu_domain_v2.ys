@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_pcu_domain_v2.ys — O-06 折叠版 wrapper 综合脚本
+#  ───────────────────────────────────────────────────────────────
+#  目标: pcu_domain_v2 (1 PCU + 7 ROM 表)
+#  对比: pcu_domain_wrapper (7 PCU 实例化)
+#  输出: cell 数 / 关键路径延迟 / 估算面积
+#
+#  运行:
+#    cd c:\Users\lenovo\WorkBuddy\Claw\brain\WeaveSummer
+#    yosys -q synth_pcu_domain_v2.ys
+#
+#  期望结果:
+#    - pcu_domain_wrapper (7 PCU): ~45,444 cell
+#    - pcu_domain_v2 (1 PCU+表):  ~6,500 cell
+#    - 节省:                       85.7% ↓
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL (按依赖顺序) ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+read_verilog qis_pcu_v3.v
+read_verilog pcu_domain_v2.v
+
+# ── 2. 层级检查 + 顶层设置 ──
+hierarchy -check -top pcu_domain_v2
+
+# ── 3. 通用处理 ──
+proc; opt
+flatten
+opt
+fsm; opt
+memory; opt
+techmap; opt
+
+# ── 4. 异步复位转同步复位 (适配 dfflegalize) ──
+async2sync
+dfflegalize -mince  $_DFF_* $_DFFE_*
+opt
+clean
+
+# ── 5. 通用综合 (不绑定工艺) ──
+synth -top pcu_domain_v2
+
+# ── 6. 统计 (cell 数) ──
+tee -o synth_domain_v2_stat.txt stat -tech cmos
+
+# ── 7. 写出综合结果 ──
+write_json synth_domain_v2.json
+write_verilog -noattr synth_domain_v2_synth.v
+
+# ═══════════════════════════════════════════════════════════════
+# 对比报告 (基于 O-06 预期)
+# ═══════════════════════════════════════════════════════════════
+# 旧 pcu_domain_wrapper (7× PCU):
+#   7 × 6,492 cell/PCU            = 45,444 cell
+#   7→1 输出 mux                  =  ~  300 cell
+#   sel[6:0] 译码                  =  ~  200 cell
+#   总计                          ≈ 45,944 cell
+#
+# 新 pcu_domain_v2 (1× PCU + 表):
+#   1 PCU                          =  6,492 cell
+#   7×4-bit  fsm_steps_table       =     28 FF
+#   7×8-bit  alu_width_table       =     56 FF
+#   7×4-bit  emram_banks_table     =     28 FF
+#   7×2-bit  noc_pri_table         =     14 FF
+#   7×8-bit  power_table           =     56 FF
+#   7×24-bit instr_mask_table      =    168 FF
+#   7×8-bit  coupling_table        =     56 FF
+#   ── 小计配置表                  ≈    406 FF (~200 cell) ──
+#   sw_state FSM (2-bit + 8 寄存器) =    ~50 cell
+#   总计                          ≈  6,742 cell
+#
+# 节省:  45,944 - 6,742 = 39,202 cell  ≈ 85.3% ↓
+# ═══════════════════════════════════════════════════════════════

@@ -1,0 +1,33 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_submodules.ys — 分别综合 3 个 5 域子模块
+# ═══════════════════════════════════════════════════════════════
+
+# 读入所有 RTL
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+
+# ─── QTM_P (光子域) ───
+hierarchy -check -top qtm_photonic
+proc; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+synth -top qtm_photonic
+tee -o stat_qtm_p.txt stat -tech cmos
+
+# ─── QTM_TH (热域) ───
+hierarchy -check -top qtm_thermal
+proc; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+synth -top qtm_thermal
+tee -o stat_qtm_th.txt stat -tech cmos
+
+# ─── QTM_EM (电磁域) ───
+hierarchy -check -top qtm_electromagnetic
+proc; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+synth -top qtm_electromagnetic
+tee -o stat_qtm_em.txt stat -tech cmos

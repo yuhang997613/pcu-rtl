@@ -1,0 +1,87 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_qtm_em.ys — QTM_E/QTM_M/QTM_P/QTM_TH/QTM_EM 单独综合
+#  ───────────────────────────────────────────────────────────────
+#  目标: 提取各 5 域子模块 cell 计数 (Fix-3 后)
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+read_verilog qtm_electronic.v
+read_verilog qtm_magnetic.v
+
+# ── 2. 综合 QTM_P ──
+hierarchy -check -top qtm_photonic
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top qtm_photonic
+tee -o synth_qtm_p_stat.txt stat -tech cmos
+
+# ── 3. 综合 QTM_TH ──
+design -reset
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_thermal.v
+hierarchy -check -top qtm_thermal
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top qtm_thermal
+tee -o synth_qtm_th_stat.txt stat -tech cmos
+
+# ── 4. 综合 QTM_EM ──
+design -reset
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_electromagnetic.v
+hierarchy -check -top qtm_electromagnetic
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top qtm_electromagnetic
+tee -o synth_qtm_em_stat.txt stat -tech cmos
+
+# ── 5. 综合 QTM_E (Fix-3 新增) ──
+design -reset
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_electronic.v
+hierarchy -check -top qtm_electronic
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top qtm_electronic
+tee -o synth_qtm_e_stat.txt stat -tech cmos
+
+# ── 6. 综合 QTM_M (Fix-3 新增) ──
+design -reset
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qtm_magnetic.v
+hierarchy -check -top qtm_magnetic
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top qtm_magnetic
+tee -o synth_qtm_m_stat.txt stat -tech cmos
+
+# ── 7. 综合 POR (Fix-2 新增) ──
+design -reset
+read_verilog por_sync.v
+hierarchy -check -top por_sync
+proc; opt; fsm; opt; memory; opt; techmap; opt
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+synth -top por_sync
+tee -o synth_por_stat.txt stat -tech cmos

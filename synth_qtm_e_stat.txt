@@ -1,0 +1,27 @@
+
+68. Printing statistics.
+
+=== qtm_electronic ===
+
+   Number of wires:                132
+   Number of wire bits:            309
+   Number of public wires:          18
+   Number of public wire bits:     167
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                156
+     $_ANDNOT_                      29
+     $_AND_                         31
+     $_NAND_                         4
+     $_NOR_                          9
+     $_ORNOT_                        8
+     $_OR_                           8
+     $_SDFFE_PN0P_                   7
+     $_SDFFE_PN1P_                   1
+     $_SDFF_PN0_                    23
+     $_XNOR_                         8
+     $_XOR_                         28
+
+   Estimated number of transistors:        940+
+

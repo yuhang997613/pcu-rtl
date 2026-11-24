@@ -1,0 +1,22 @@
+{
+  "tool": "Yosys 0.33",
+  "design": "sec_unit",
+  "total_cells": 7210,
+  "cells": {
+    "ANDNOT": 2671,
+    "AND": 170,
+    "DFFE_PN0P": 54,
+    "DFF_PN0": 1,
+    "DFF_PN1": 1,
+    "MUX": 633,
+    "NAND": 97,
+    "NOR": 512,
+    "NOT": 333,
+    "ORNOT": 361,
+    "OR": 589,
+    "XNOR": 560,
+    "XOR": 1228
+  },
+  "n7_area_mm2": 0.00413,
+  "note": "N7 gate-equivalent (logic 0.5, mux 1.2, DFF 2.0 um2)"
+}

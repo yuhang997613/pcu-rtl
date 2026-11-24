@@ -1,0 +1,160 @@
+
+27. Printing statistics.
+
+=== qis_pcu_v3 ===
+
+   Number of wires:               1399
+   Number of wire bits:           7962
+   Number of public wires:         136
+   Number of public wire bits:    2598
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               5178
+     $_AND_                       1335
+     $_DFF_P_                       13
+     $_MUX_                       2062
+     $_NOT_                        100
+     $_OR_                         640
+     $_SDFFE_PN0P_                 548
+     $_XOR_                        477
+     qtm_electromagnetic             1
+     qtm_photonic                    1
+     qtm_thermal                     1
+
+   Estimated number of transistors:      42726+
+
+=== qtm_electromagnetic ===
+
+   Number of wires:                641
+   Number of wire bits:           3616
+   Number of public wires:          24
+   Number of public wire bits:     220
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1610
+     $_AND_                        600
+     $_MUX_                        222
+     $_NOT_                        112
+     $_OR_                         295
+     $_SDFFE_PN0N_                  49
+     $_SDFFE_PN0P_                   9
+     $_SDFF_PN0_                     1
+     $_SDFF_PP0_                     1
+     $_XOR_                        321
+
+   Estimated number of transistors:      12110+
+
+=== qtm_electronic ===
+
+   Number of wires:                 88
+   Number of wire bits:            332
+   Number of public wires:          18
+   Number of public wire bits:     171
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                176
+     $_AND_                         42
+     $_MUX_                         31
+     $_NOT_                         17
+     $_OR_                          18
+     $_SDFFE_PN0P_                   7
+     $_SDFFE_PN1P_                   1
+     $_SDFF_PN0_                    23
+     $_XOR_                         37
+
+   Estimated number of transistors:       1210+
+
+=== qtm_magnetic ===
+
+   Number of wires:                660
+   Number of wire bits:           4217
+   Number of public wires:          23
+   Number of public wire bits:     250
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1877
+     $_AND_                        770
+     $_MUX_                        144
+     $_NOT_                         85
+     $_OR_                         272
+     $_SDFF_PN0_                   113
+     $_SDFF_PN1_                     3
+     $_XOR_                        490
+
+   Estimated number of transistors:      14030+
+
+=== qtm_photonic ===
+
+   Number of wires:                202
+   Number of wire bits:           1201
+   Number of public wires:          19
+   Number of public wire bits:     202
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                582
+     $_AND_                        205
+     $_MUX_                        108
+     $_NOT_                         16
+     $_OR_                          77
+     $_SDFFE_PN0P_                  70
+     $_SDFF_PN0_                     1
+     $_XOR_                        105
+
+   Estimated number of transistors:       4280+
+
+=== qtm_thermal ===
+
+   Number of wires:                263
+   Number of wire bits:            807
+   Number of public wires:          24
+   Number of public wire bits:     166
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                526
+     $_AND_                        159
+     $_MUX_                         82
+     $_NOT_                         29
+     $_OR_                          89
+     $_SDFFE_PN0P_                   1
+     $_SDFF_PN0_                    32
+     $_SDFF_PN1_                    17
+     $_SDFF_PP0_                     4
+     $_XOR_                        113
+
+   Estimated number of transistors:       3886+
+
+=== design hierarchy ===
+
+   qis_pcu_v3                        1
+     qtm_electromagnetic             1
+     qtm_photonic                    1
+     qtm_thermal                     1
+
+   Number of wires:               2505
+   Number of wire bits:          13586
+   Number of public wires:         203
+   Number of public wire bits:    3186
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               7893
+     $_AND_                       2299
+     $_DFF_P_                       13
+     $_MUX_                       2474
+     $_NOT_                        257
+     $_OR_                        1101
+     $_SDFFE_PN0N_                  49
+     $_SDFFE_PN0P_                 628
+     $_SDFF_PN0_                    34
+     $_SDFF_PN1_                    17
+     $_SDFF_PP0_                     5
+     $_XOR_                       1016
+
+   Estimated number of transistors:      63002+
+
