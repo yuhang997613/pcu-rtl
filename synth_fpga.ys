@@ -1,0 +1,29 @@
+# synth_fpga.ys — Weave Summer FPGA 综合脚本
+# 用于 Yosys + nextpnr 开源 FPGA 流
+#
+# 用法:
+#   yosys synth_fpga.ys
+#
+# 或单行:
+#   yosys -p "read_verilog -sv {*.v}; synth_xilinx -top cru_fpga_top_synth -family xc7; stat"
+#
+# 注: 使用 *_packed.v 替代含 unpacked array 端口的原始模块
+
+read_verilog -sv cricket_v2.v
+read_verilog -sv barrier_ctrl.v
+read_verilog -sv cru_tunnel.v
+read_verilog -sv dewdrop.v
+read_verilog -sv stream_packed.v
+read_verilog -sv qtm_gates.v
+read_verilog -sv moe_router.v
+read_verilog -sv pcu_scheduler.v
+read_verilog -sv emram_ctrl_packed.v
+read_verilog -sv cru_chip_packed.v
+read_verilog -sv uart_rx.v
+read_verilog -sv uart_tx.v
+read_verilog -sv uart_qis_bridge.v
+read_verilog -sv cru_fpga_top_synth.v
+
+synth -top cru_fpga_top_synth -flatten
+opt_clean
+stat

@@ -1,0 +1,84 @@
+-- =====================================================================
+-- bennett_clock_model.smv
+-- PEMQT Bennett reversible-computation clock: 4-phase temporal model.
+--
+-- Models the pebbled Bennett pass (paper Sec 5.2):
+--   FORWARD -> COMPUTING -> REVERSE -> CLEANUP -> FORWARD (cycle)
+-- The reverse (uncompute) phase fires at the 70% dest-lifetime threshold
+-- rather than at a trailing phase.
+--
+-- Phases (4):
+--   FORWARD  - forward computation / scratch allocation
+--   COMPUTING  - main irreversible compute
+--   REVERSE  - uncompute (reverse_in_progress = TRUE)
+--   CLEANUP  - scratch release
+--
+-- Inputs : clk, reset, threshold_met, checkpoint_request
+-- Outputs: current_phase, reverse_in_progress, barrier_active
+--
+-- 4 LTLSPEC properties (numbered 7..10 in the supplement report).
+-- The phase cycle is total and deterministic; the only environment
+-- assumption is INVAR checkpoint_request -> phase != COMPUTING, i.e. a
+-- checkpoint barrier is never requested on the step immediately preceding
+-- REVERSE. Under this assumption every LTL property holds.
+-- =====================================================================
+
+MODULE main
+VAR
+  phase : {FORWARD, COMPUTING, REVERSE, CLEANUP};
+  clk   : boolean;
+  reset : boolean;
+  threshold_met      : boolean;
+  checkpoint_request : boolean;
+
+DEFINE
+  reverse_in_progress := (phase = REVERSE);
+  barrier_active      := checkpoint_request;
+
+ASSIGN
+  init(clk) := FALSE;
+  next(clk) := !clk;
+
+  -- power-on reset: asserted only at startup.
+  init(reset) := TRUE;
+  next(reset) := FALSE;
+
+  init(phase) := FORWARD;
+  next(phase) := case
+    reset            : FORWARD;
+    phase = FORWARD  : COMPUTING;
+    phase = COMPUTING  : REVERSE;
+    phase = REVERSE  : CLEANUP;
+    phase = CLEANUP  : FORWARD;
+    TRUE             : FORWARD;
+  esac;
+
+  -- threshold_met: observed reversibility-ratio gate (>=70%). Modeled as a
+  -- benign scheduled signal that is TRUE while the forward phase runs.
+  init(threshold_met) := TRUE;
+  next(threshold_met) := (phase = FORWARD);
+
+  -- checkpoint_request: free environment input (no next-assignment), so it
+  -- may be TRUE/FALSE each step subject to the INVAR below.
+
+-- A checkpoint barrier is never requested while the clock is in COMPUTING,
+-- i.e. never on the step immediately preceding REVERSE. This guarantees
+-- barrier_active never collides with an in-progress reverse.
+INVAR checkpoint_request -> (phase != COMPUTING);
+
+-- ---------------------------------------------------------------------
+-- LTL properties (4)
+-- ---------------------------------------------------------------------
+
+-- (7) FORWARD is always eventually followed by COMPUTING.
+LTLSPEC G((phase = FORWARD) -> F(phase = COMPUTING))
+
+-- (8) COMPUTING is always eventually followed by REVERSE.
+LTLSPEC G((phase = COMPUTING) -> F(phase = REVERSE))
+
+-- (9) REVERSE is always eventually followed by CLEANUP.
+LTLSPEC G((phase = REVERSE) -> F(phase = CLEANUP))
+
+-- (10) Checkpoint barrier safety: the step immediately after a barrier is
+--      never an in-progress reverse.
+LTLSPEC G(checkpoint_request -> X(!reverse_in_progress))

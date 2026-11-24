@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_qis_v3_bram.ys — qis_pcu_v3 修复后 BRAM 映射综合
+#  ───────────────────────────────────────────────────────────────
+#  目标: 验证 GPR/PSI 寄存器可映射到 BRAM
+#  方法: 手动 memory_collect → memory_libmap
+#  说明: 用 iCE40 SB_RAM40_4K 库模拟 BRAM 推断
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL (按依赖顺序) ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog por_sync.v
+read_verilog qtm_photonic.v
+read_verilog qtm_thermal.v
+read_verilog qtm_electromagnetic.v
+read_verilog qtm_electronic.v
+read_verilog qtm_magnetic.v
+read_verilog qis_pcu_v3.v
+
+# ── 2. 层级检查 + 顶层设置 ──
+hierarchy -check -top qis_pcu_v3
+
+# ── 3. 通用处理 ──
+proc; opt
+fsm; opt
+techmap; opt
+
+# ── 4. 异步复位转同步复位 ──
+async2sync
+dfflegalize -mince  $_DFF_* $_DFFE_*
+opt
+clean
+
+# ── 5. 单独调用 memory 子 pass, 不调用 memory_map ──
+memory_dff
+memory_share
+memory_collect
+opt
+
+# ── 6. 用 iCE40 BRAM 库映射 GPR/PSI ──
+memory_libmap -lib /usr/share/yosys/ice40/brams.txt
+opt
+
+# ── 7. iCE40 cell 映射 (跳过 ABC) ──
+techmap -map /usr/share/yosys/ice40/cells_map.v
+opt
+
+# ── 8. 统计 (cell 数) ──
+tee -o synth_v3_bram_stat.txt stat -tech cmos
+
+# ── 9. 写出综合结果 ──
+write_json synth_v3_bram.json
+write_verilog -noattr synth_v3_bram_synth.v

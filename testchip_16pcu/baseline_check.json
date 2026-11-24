@@ -1,0 +1,13 @@
+{
+  "testchip": "16-PCU testchip",
+  "process": "TSMC N7 7nm",
+  "frequency_ghz": 1.0,
+  "total_cycles": 52,
+  "total_instructions": 128,
+  "ipc_aggregate": 2.4615384615384617,
+  "exec_time_ns": 52.0,
+  "area_um2": 313500,
+  "area_mm2": 0.3135,
+  "power_mw": 11.950000000000001,
+  "pcu_count": 16
+}

@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════
+#  synth_bram.ys — O-01 BRAM 推断综合脚本
+#  ────────────────────────────────────────────────
+#  目标: 验证 GPR/PSI BRAM 模块能正确映射到 Block RAM
+#  方法: synth -mem + memory_libmap
+#  输出: synth_bram_stat.txt (cell 统计)
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL (按依赖顺序) ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qis_bram_gpr.v
+read_verilog qis_bram_psi.v
+
+# ── 2. 单独综合 GPR BRAM ──
+hierarchy -check -top qis_bram_gpr
+proc; opt
+fsm; opt
+techmap; opt
+memory_dff
+memory_share
+memory_collect
+opt
+memory_libmap -lib /usr/share/yosys/ice40/brams.txt
+opt
+techmap -map /usr/share/yosys/ice40/cells_map.v
+opt
+clean
+tee -o synth_bram_gpr_stat.txt stat -tech cmos
+write_verilog -noattr synth_bram_gpr_synth.v
+
+# ── 3. 单独综合 PSI BRAM ──
+read_verilog -sv qis_pkg_v3.vh
+read_verilog qis_bram_gpr.v
+read_verilog qis_bram_psi.v
+hierarchy -check -top qis_bram_psi
+proc; opt
+fsm; opt
+techmap; opt
+memory_dff
+memory_share
+memory_collect
+opt
+memory_libmap -lib /usr/share/yosys/ice40/brams.txt
+opt
+techmap -map /usr/share/yosys/ice40/cells_map.v
+opt
+clean
+tee -o synth_bram_psi_stat.txt stat -tech cmos
+write_verilog -noattr synth_bram_psi_synth.v

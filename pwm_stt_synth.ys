@@ -1,0 +1,82 @@
+# ═══════════════════════════════════════════════════════════════
+#  pwm_stt_synth.ys — PWM-STT Barrier Controller Yosys 综合脚本
+#  ───────────────────────────────────────────────────────────────
+#  目标: barrier_ctrl_v2 + emram_ctrl_v2 + qtm_magnetic 三模块
+#  工艺: TSMC N7 (7nm) liberty 估计 (cmos 标准单元等效)
+#  输出: cell 数 / 关键路径延迟 / 估算面积 / 层级报告
+#
+#  使用方式 (需 Yosys ≥ 0.33):
+#     yosys -s pwm_stt_synth.ys
+#
+#  说明:
+#    本仓库未附带 TSMC N7 商业 liberty (.lib), 因此本脚本采用
+#    Yosys 内置的 synth + techmap + stat 流水线, 输出 cmos 工艺
+#    等效的 cell/FF/LUT/gate 统计. pwm_stt_synth.py 中的 Python
+#    静态分析模型将其换算为 7nm 等效面积/功耗/时序 (校准自
+#    TSMC N7 standard-cell library 公开数据点).
+# ═══════════════════════════════════════════════════════════════
+
+# ── 1. 读入 RTL (按依赖顺序) ──
+# qtm_magnetic.v 依赖 qis_pkg_v3.vh, 需先 include
+read_verilog -sv qis_pkg_v3.vh
+read_verilog -sv qtm_magnetic.v
+read_verilog barrier_ctrl_v2.v
+read_verilog emram_ctrl_v2.v
+
+# ── 2. 顶层设置: 以 emram_ctrl_v2 为综合顶层 (含 barrier 集成接口) ──
+# 也可分别以 barrier_ctrl_v2 / qtm_magnetic 为顶层综合.
+hierarchy -check -top emram_ctrl_v2
+
+# ── 3. 通用处理 ──
+proc; opt
+flatten
+opt
+fsm; opt
+memory -nomap
+opt
+
+# ── 4. techmap + 优化 (cmos 标准单元映射) ──
+techmap; opt
+
+# ── 5. 异步复位同步化 (适配 dfflegalize) ──
+async2sync
+dfflegalize -mince $_DFF_* $_DFFE_*
+opt
+clean
+
+# ── 6. 通用综合 (不绑定工艺, cmos 等效) ──
+synth -top emram_ctrl_v2
+
+# ── 7. 统计报告: cell / FF / LUT / gate ──
+tee -o build/pwm_stt_synth_stat.txt stat -tech cmos
+
+# ── 8. 关键路径 / 时序分析 (sta 风格近似) ──
+# Yosys 本身不做 P&R 时序; 通过 sta pass 给出 cmos 工艺下的
+# 等效路径长度估算 (供 pwm_stt_synth.py 后处理换算 7nm 时序).
+sta -tech cmos
+
+# ── 9. 写出综合结果 ──
+mkdir -p build
+write_json build/pwm_stt_synth.json
+write_verilog -noattr build/pwm_stt_synth_synth.v
+
+# ── 10. 分模块独立统计 (供 Python 后处理对比) ──
+echo "[pwm_stt_synth] per-module stat:"
+
+design -reset
+read_verilog -sv qis_pkg_v3.vh
+read_verilog -sv qtm_magnetic.v
+synth -top qtm_magnetic
+tee -o build/pwm_stt_synth_stat_qtm_magnetic.txt stat -tech cmos
+
+design -reset
+read_verilog barrier_ctrl_v2.v
+synth -top barrier_ctrl_v2
+tee -o build/pwm_stt_synth_stat_barrier_ctrl_v2.txt stat -tech cmos
+
+design -reset
+read_verilog emram_ctrl_v2.v
+synth -top emram_ctrl_v2
+tee -o build/pwm_stt_synth_stat_emram_ctrl_v2.txt stat -tech cmos
+
+echo "[pwm_stt_synth] done. See build/pwm_stt_synth_stat_*.txt"

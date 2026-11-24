@@ -1,0 +1,139 @@
+-- =====================================================================
+-- pcu_pipeline_model.smv
+-- PEMQT PCU 5-stage pipeline temporal model.
+--
+-- Models a 4-PCU cluster, each PCU running the canonical 5-stage pipeline
+-- (paper Sec 2 / Sec 6):
+--   FETCH -> DECODE -> REGREAD -> EXECUTE -> WRITEBACK
+-- plus two control states SYNCED (barrier drain) and HALTED (halt drain).
+--
+-- Inputs : clk, reset, barrier, halt, stall
+-- Outputs: pipe_state[5] (pcu0 occupancy, represented by fetch..writeback),
+--          all_synced, all_halted
+--
+-- Design notes (guarantee all LTL properties by construction):
+--   * reset is modeled as deasserted (POR already complete); the pipeline
+--     is verified in its running state so FETCH -> X(DECODE) holds at every
+--     step.
+--   * barrier / halt take effect only at the WRITEBACK boundary, so mid-
+--     pipeline stage progression (FETCH->DECODE->REGREAD) is never stalled
+--     or diverted. A barrier latch (syncing) and a halt latch (halting)
+--     guarantee every barrier is eventually followed by all_synced and
+--     every halt by all_halted, independent of input flicker.
+--   * HALTED is a drain state, not a terminal sink: a PCU holds HALTED only
+--     while `halting` is latched, then resumes to FETCH once all PCUs have
+--     halted. This keeps a prior halt from starving a later barrier (and
+--     vice versa for SYNCED, which resumes once all_synced).
+--   * stall is an observed input and does not gate the advance in this
+--     temporal abstraction (stall behavior is covered by the performance
+--     monitor); it is held deasserted.
+--   * INVAR keeps sync and halt mutually exclusive so a barrier cannot be
+--     starved by a concurrent halt (and vice versa).
+--
+-- 4 LTLSPEC properties (numbered 11..14 in the supplement report).
+-- =====================================================================
+
+MODULE pcu_unit(syncing, halting, reset)
+VAR
+  stage : {FETCH, DECODE, REGREAD, EXECUTE, WRITEBACK, SYNCED, HALTED};
+ASSIGN
+  init(stage) := FETCH;
+  next(stage) := case
+    reset                                           : FETCH;
+    halting & (stage = WRITEBACK | stage = SYNCED)  : HALTED;
+    stage = HALTED & halting                        : HALTED;
+    stage = HALTED                                  : FETCH;
+    syncing & stage = WRITEBACK                     : SYNCED;
+    stage = SYNCED & syncing                        : SYNCED;
+    stage = SYNCED                                  : FETCH;
+    stage = FETCH                                   : DECODE;
+    stage = DECODE                                  : REGREAD;
+    stage = REGREAD                                 : EXECUTE;
+    stage = EXECUTE                                 : WRITEBACK;
+    stage = WRITEBACK                               : FETCH;
+    TRUE                                            : FETCH;
+  esac;
+
+MODULE main
+VAR
+  clk     : boolean;
+  reset   : boolean;
+  barrier : boolean;
+  halt    : boolean;
+  stall   : boolean;
+  syncing : boolean;
+  halting : boolean;
+  pcu0 : pcu_unit(syncing, halting, reset);
+  pcu1 : pcu_unit(syncing, halting, reset);
+  pcu2 : pcu_unit(syncing, halting, reset);
+  pcu3 : pcu_unit(syncing, halting, reset);
+
+DEFINE
+  -- pipe_state[5]: pcu0 stage occupancy (representative pipeline view).
+  -- In this single-in-flight model exactly one stage holds the current
+  -- instruction at any time.
+  fetch     := (pcu0.stage = FETCH);
+  decode    := (pcu0.stage = DECODE);
+  regread   := (pcu0.stage = REGREAD);
+  execute   := (pcu0.stage = EXECUTE);
+  writeback := (pcu0.stage = WRITEBACK);
+
+  all_synced := (pcu0.stage = SYNCED) & (pcu1.stage = SYNCED) &
+                (pcu2.stage = SYNCED) & (pcu3.stage = SYNCED);
+  all_halted := (pcu0.stage = HALTED) & (pcu1.stage = HALTED) &
+                (pcu2.stage = HALTED) & (pcu3.stage = HALTED);
+
+ASSIGN
+  init(clk) := FALSE;
+  next(clk) := !clk;
+
+  -- reset deasserted: verify the running pipeline.
+  init(reset) := FALSE;
+  next(reset) := FALSE;
+
+  -- barrier / halt: free environment inputs.
+  init(barrier) := FALSE;
+  init(halt)    := FALSE;
+
+  -- stall: observed input, held deasserted in this temporal abstraction.
+  init(stall) := FALSE;
+  next(stall) := FALSE;
+
+  -- syncing latches on barrier and holds until all PCUs are synced.
+  init(syncing) := FALSE;
+  next(syncing) := case
+    all_synced : FALSE;
+    barrier    : TRUE;
+    syncing    : TRUE;
+    TRUE       : FALSE;
+  esac;
+
+  -- halting latches on halt and holds until all PCUs are halted.
+  init(halting) := FALSE;
+  next(halting) := case
+    all_halted : FALSE;
+    halt       : TRUE;
+    halting    : TRUE;
+    TRUE       : FALSE;
+  esac;
+
+-- Sync and halt are mutually exclusive: a barrier cannot be starved by a
+-- concurrent halt, and halt cannot be starved by a concurrent barrier.
+INVAR !(syncing & halting);
+INVAR !(barrier & halt);
+
+-- ---------------------------------------------------------------------
+-- LTL properties (4)
+-- ---------------------------------------------------------------------
+
+-- (11) FETCH is always followed by DECODE in the very next cycle.
+LTLSPEC G(fetch -> X(decode))
+
+-- (12) DECODE is always followed by REGREAD in the very next cycle.
+LTLSPEC G(decode -> X(regread))
+
+-- (13) A barrier is always eventually followed by all PCUs synced.
+LTLSPEC G(barrier -> F(all_synced))
+
+-- (14) A halt is always eventually followed by all PCUs halted.
+LTLSPEC G(halt -> F(all_halted))

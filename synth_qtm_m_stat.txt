@@ -1,0 +1,28 @@
+
+84. Printing statistics.
+
+=== qtm_magnetic ===
+
+   Number of wires:               1722
+   Number of wire bits:           2030
+   Number of public wires:          23
+   Number of public wire bits:     249
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1863
+     $_ANDNOT_                     632
+     $_AND_                        157
+     $_MUX_                         33
+     $_NAND_                        44
+     $_NOR_                         67
+     $_NOT_                        103
+     $_ORNOT_                       76
+     $_OR_                         127
+     $_SDFF_PN0_                   113
+     $_SDFF_PN1_                     3
+     $_XNOR_                       159
+     $_XOR_                        349
+
+   Estimated number of transistors:      13094+
+

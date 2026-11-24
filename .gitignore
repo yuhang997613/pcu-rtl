@@ -1,0 +1,9 @@
+*.vcd
+*.fst
+*.vvp
+*.out
+*.lxt
+*.lxt2
+*.ghw
+*.vcd.gz
+.DS_Store

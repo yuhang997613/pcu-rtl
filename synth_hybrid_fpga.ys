@@ -1,0 +1,21 @@
+# synth_hybrid_fpga.ys - FPGA synthesis of hybrid ALU (P0-24 FPGA prototype evidence)
+read_verilog -sv qis_rtl/hybrid_radix_pkg.vh
+read_verilog qis_rtl/sd_pack.v
+read_verilog qis_rtl/sd_unpack.v
+read_verilog qis_rtl/sd_adder_ppc.v
+read_verilog qis_rtl/sd_fixed_acc.v
+read_verilog qis_rtl/qis_hybrid_top.v
+read_verilog qis_rtl/qis_pcu_hybrid_alu.v
+
+hierarchy -check -top qis_pcu_hybrid_alu
+proc; opt; flatten; opt; memory; opt; clean
+synth_xilinx -top qis_pcu_hybrid_alu
+stat
+write_json qis_rtl/hybrid_alu_fpga_synth.json
+
+# PPC 单独
+hierarchy -top sd_adder_ppc
+proc; opt; flatten; opt; memory; opt; clean
+synth_xilinx -top sd_adder_ppc
+stat
+write_json qis_rtl/sd_adder_ppc_fpga_synth.json

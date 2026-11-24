@@ -1,0 +1,21 @@
+{
+  "results": {
+    "gate:qproto_l12_handler": "OK",
+    "gate:qproto_stack": "OK",
+    "gate:qvc_engine": "OK",
+    "gate:qsql_engine": "OK",
+    "gate:qtx_controller": "OK",
+    "gate:thousand_crane_router": "OK",
+    "gate:noc_v2_router": "OK",
+    "gate:emram_v2_ctrl": "OK",
+    "gate:hardware_reuse_bridge": "OK",
+    "tb:testbench_qproto_l12_handler": "PASS",
+    "tb:testbench_qproto_stack": "PASS",
+    "tb:testbench_qvc_engine": "PASS",
+    "chip:cru_chip_v3": "OK",
+    "chip:cru_chip_v2": "OK",
+    "smoke:cru_chip_v3": "PASS",
+    "chip_note": "chip-note: cru_chip_v2/v3 whole-chip elaboration is green via the cru_engine_bus semantic adapters (engines untouched, TB-verified). cru_chip_v3 smoke runs one instruction per engine domain (QSQL INSERT/SELECT, QVC LOG_PEEK, QTX TRANSMIT, QPROTO loopback) with semantic asserts. QTX payload echo is not asserted (engine returns ECC-encoded data); chip status concats wider than 8 bits truncate."
+  },
+  "chip_note": "chip-note: cru_chip_v2/v3 whole-chip elaboration is green via the cru_engine_bus semantic adapters (engines untouched, TB-verified). cru_chip_v3 smoke runs one instruction per engine domain (QSQL INSERT/SELECT, QVC LOG_PEEK, QTX TRANSMIT, QPROTO loopback) with semantic asserts. QTX payload echo is not asserted (engine returns ECC-encoded data); chip status concats wider than 8 bits truncate."
+}

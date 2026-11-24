@@ -1,0 +1,27 @@
+
+20. Printing statistics.
+
+=== qtm_photonic ===
+
+   Number of wires:                431
+   Number of wire bits:            783
+   Number of public wires:          19
+   Number of public wire bits:     201
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                520
+     $_ANDNOT_                     125
+     $_AND_                         89
+     $_NAND_                        15
+     $_NOR_                         31
+     $_NOT_                         11
+     $_ORNOT_                       23
+     $_OR_                          55
+     $_SDFFE_PN0P_                  69
+     $_SDFF_PN0_                     1
+     $_XNOR_                        19
+     $_XOR_                         82
+
+   Estimated number of transistors:       3170+
+

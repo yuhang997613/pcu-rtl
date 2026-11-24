@@ -1,0 +1,16 @@
+{
+  "testchip": "16-PCU testchip",
+  "benchmark": "QFT-16 validated kernel",
+  "process": "TSMC N7 7nm",
+  "frequency_ghz": 1.0,
+  "mesh": "2x2",
+  "instructions_per_pcu": 8,
+  "total_cycles": 52,
+  "total_instructions": 32,
+  "ipc_aggregate": 0.6153846153846154,
+  "exec_time_ns": 52.0,
+  "area_um2": 87300,
+  "area_mm2": 0.0873,
+  "power_mw": 7.15,
+  "pcu_count": 4
+}
