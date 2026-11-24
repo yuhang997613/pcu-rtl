@@ -1,5 +1,9 @@
 # PCU RTL & Five-Domain Fabric
 
+[![CI](https://github.com/yuhang997613/pcu-rtl/actions/workflows/ci.yml/badge.svg)](https://github.com/yuhang997613/pcu-rtl/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> One repository, one subproject — part of a [29-repository research portfolio](https://github.com/yuhang997613?tab=repositories).
+
 Synthesizable Verilog for the QIS PCU: a 5-stage instruction pipeline running the
 82-opcode QIS-1 ISA and its QEXT / SEC / wave extensions, a five-domain
 (P/E/M/Q/Th) PCU built around the 12-step `FSM_5D`, and the CRU chip datapath
