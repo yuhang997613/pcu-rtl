@@ -1,6 +1,9 @@
 # Weave RTL — QIS PCU core, 5-domain fabric & testbenches
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/yuhang997613/weave-rtl/actions/workflows/ci.yml/badge.svg)](https://github.com/yuhang997613/weave-rtl/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> Part of the **WeaveSummer** research portfolio — [all repositories](https://github.com/yuhang997613?tab=repositories).
+
 
 Synthesizable Verilog for the WeaveSummer compute fabric: a QIS-1 instruction-set
 processor (PCU) with a 5-stage pipeline, a wavefield/matrix/quantum ALU, a
